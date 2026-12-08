@@ -1,0 +1,24 @@
+groups:
+  - name: quicknotes
+    interval: 15s
+    rules:
+      - alert: QuickNotesHighErrorRate
+        expr: |
+          (
+            sum(rate(quicknotes_http_responses_by_code_total{code=~"4..|5.."}[1m]))
+            /
+            sum(rate(quicknotes_http_requests_total[1m]))
+          ) > 0.05
+          and
+          (
+            sum(rate(quicknotes_http_responses_by_code_total{code=~"4..|5.."}[5m]))
+            /
+            sum(rate(quicknotes_http_requests_total[5m]))
+          ) > 0.05
+        for: 5m
+        labels:
+          severity: page
+        annotations:
+          summary: QuickNotes error ratio is above 5%
+          description: More than 5% of requests have returned 4xx or 5xx responses in both the last minute and last five minutes, sustained for five minutes.
+          runbook: docs/runbook/high-error-rate.md
