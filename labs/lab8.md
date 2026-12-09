@@ -1,4 +1,4 @@
-# Lab 8 — SRE & Monitoring: Golden Signals Dashboard + One Good Alert
+# Lab 8
 
 ![difficulty](https://img.shields.io/badge/difficulty-intermediate-yellow)
 ![topic](https://img.shields.io/badge/topic-SRE%20%2B%20Monitoring-blue)
