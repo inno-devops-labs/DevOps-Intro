@@ -1,0 +1,130 @@
+---
+- name: Deploy QuickNotes to the Lab 5 VM
+  hosts: quicknotes
+  become: true
+  gather_facts: false
+
+  vars:
+    service_user: quicknotes
+    data_dir: /var/lib/quicknotes
+    binary_path: /usr/local/bin/quicknotes
+    unit_path: /etc/systemd/system/quicknotes.service
+    listen_addr: ":8080"
+    data_path: /var/lib/quicknotes/notes.json
+    seed_path: /var/lib/quicknotes/seed.json
+
+    # Bonus: set to true to install and enable the self-reconciling timer.
+    ansible_pull_enabled: false
+    ansible_pull_repo: https://github.com/fishkadealer229/DevOps-Intro.git
+    ansible_pull_branch: feature/lab7
+
+  tasks:
+    - name: Ensure the QuickNotes system account exists
+      ansible.builtin.user:
+        name: "{{ service_user }}"
+        system: true
+        create_home: false
+        home: /nonexistent
+        shell: /usr/sbin/nologin
+        state: present
+
+    - name: Ensure QuickNotes data directory exists
+      ansible.builtin.file:
+        path: "{{ data_dir }}"
+        state: directory
+        owner: "{{ service_user }}"
+        group: "{{ service_user }}"
+        mode: "0750"
+
+    - name: Install QuickNotes binary
+      ansible.builtin.copy:
+        src: files/quicknotes
+        dest: "{{ binary_path }}"
+        owner: root
+        group: root
+        mode: "0755"
+      notify: Restart QuickNotes
+
+    - name: Install seed data
+      ansible.builtin.copy:
+        src: files/seed.json
+        dest: "{{ seed_path }}"
+        owner: "{{ service_user }}"
+        group: "{{ service_user }}"
+        mode: "0640"
+
+    - name: Render QuickNotes systemd unit
+      ansible.builtin.template:
+        src: templates/quicknotes.service.j2
+        dest: "{{ unit_path }}"
+        owner: root
+        group: root
+        mode: "0644"
+      notify:
+        - Reload systemd
+        - Restart QuickNotes
+
+    - name: Ensure systemd has loaded unit definitions
+      ansible.builtin.systemd:
+        daemon_reload: true
+
+    - name: Enable and start QuickNotes
+      ansible.builtin.systemd:
+        name: quicknotes.service
+        enabled: true
+        state: started
+
+    - name: Configure ansible-pull GitOps timer
+      when: ansible_pull_enabled | bool
+      block:
+        - name: Install Ansible and Git
+          ansible.builtin.apt:
+            name:
+              - ansible
+              - git
+            state: present
+            update_cache: true
+            cache_valid_time: 3600
+
+        - name: Install local ansible-pull inventory
+          ansible.builtin.copy:
+            src: files/local-inventory.ini
+            dest: /etc/ansible/quicknotes-local.ini
+            owner: root
+            group: root
+            mode: "0644"
+
+        - name: Install ansible-pull service
+          ansible.builtin.template:
+            src: templates/ansible-pull.service.j2
+            dest: /etc/systemd/system/ansible-pull.service
+            owner: root
+            group: root
+            mode: "0644"
+          notify: Reload systemd
+
+        - name: Install ansible-pull timer
+          ansible.builtin.copy:
+            src: files/ansible-pull.timer
+            dest: /etc/systemd/system/ansible-pull.timer
+            owner: root
+            group: root
+            mode: "0644"
+          notify: Reload systemd
+
+        - name: Enable and start ansible-pull timer
+          ansible.builtin.systemd:
+            name: ansible-pull.timer
+            enabled: true
+            state: started
+            daemon_reload: true
+
+  handlers:
+    - name: Reload systemd
+      ansible.builtin.systemd:
+        daemon_reload: true
+
+    - name: Restart QuickNotes
+      ansible.builtin.systemd:
+        name: quicknotes.service
+        state: restarted
