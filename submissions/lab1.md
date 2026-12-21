@@ -80,3 +80,20 @@
     }
 ]
 ```
+## Signature verification
+```
+commit c6edf1af28ec661f90188f8c01417260154fd926
+Good "git" signature for theenormoss@gmail.com with ED25519 key SHA256:cpVPeNnmEw1UMiTCaFpwoObEI9z02+QPhZkZ0XF/mQQ
+Author: theenormoss-cmd <theenormoss@gmail.com>
+Date:   Mon Dec 21 10:49:16 2026 +0000
+
+    docs(lab1): add outputs and explanation
+```
+
+## Verified Badge
+
+![Verified badge](verified.png)
+
+## Why signed commits matter
+
+In March 2024, a backdoor was discovered in xz-utils, planted by a maintainer who had gradually gained the project's trust. Signed commits matter because they cryptographically tie every change to a specific key holder, which makes impersonation harder and gives a verifiable audit trail of who authored what. They don't prove the author's intent, though, so signing has to be combined with code review and other supply-chain controls.
