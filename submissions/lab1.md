@@ -118,7 +118,7 @@ Note: the lab command `git commit -S=false` fails with "Couldn't load public key
 
 ## Git object chain
 
-````
+```
 $ git rev-parse HEAD
 c8fc66e89f4c7db19a6e64822fc4ffb452617d14
 
@@ -442,6 +442,6 @@ By Week 10, you will have:
 The tools change every five years. The discipline doesn't. Welcome to DevOps.
 
 > 🎯 *Reference: this course's Spring 2026 structure mirrors the SRE-Intro standard (Innopolis University, completed Apr 2026). DevOps-Intro is the broader intro to **how software is shipped**; SRE-Intro is the deeper dive into **keeping it reliable**.*
-````
+```
 
 The idea is to observe that Git stores everything as three kinds of objects (commits, trees and blobs), each named by the hash of its content. NOTE: Two files of identical contents will share one blob hash.
